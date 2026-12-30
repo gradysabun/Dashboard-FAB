@@ -61,6 +61,3 @@
         if (currentArrow) currentArrow.classList.toggle('rotate');
     }
 </script>
-
-</body>
-</html>

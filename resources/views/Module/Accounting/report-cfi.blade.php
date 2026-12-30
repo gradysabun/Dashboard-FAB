@@ -2,30 +2,6 @@
 
 @section('content')
 
-<style>
-    .report-card { border-radius: 10px; overflow: hidden; }
-    .report-title { color: #003f88; font-weight: 700; border-left: 4px solid #003f88; }
-
-    .report-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; min-width: 1600px; color: #000; }
-    .report-table th, .report-table td { border-right: 1px solid #d4d4d4; border-bottom: 1px solid #d4d4d4; padding: 5px 8px; text-align: right; white-space: nowrap; }
-    .report-table thead tr:first-child th { border-top: 1px solid #d4d4d4; }
-
-    /* Kolom pertama (deskripsi) dikunci: sel pojok header + anak pertama tiap baris tbody */
-    .report-table thead tr:first-child th:first-child,
-    .report-table tbody tr > :first-child {
-        position: sticky; left: 0; z-index: 1; border-left: 1px solid #d4d4d4;
-    }
-
-    .report-table th.header-blue { background: #366092; color: #fff; text-align: center; }
-    .report-table th.header-black { background: #000; color: #fff; text-align: center; }
-    .report-table th.header-dark-grey { background: #595959; color: #fff; text-align: center; }
-    .report-table tr.row-section-header td { background: #f2f2f2; font-weight: bold; text-align: left; }
-    .report-table td.row-title { text-align: left; background: #fff; }
-    .report-table tr.row-total td { background: #e6e6e6; font-weight: bold; }
-    .report-table tbody tr.spacer-row td { border: none; background: transparent; height: 15px; }
-    .report-table tbody tr.spacer-row td:first-child { position: static; }
-</style>
-
 <div class="card report-card shadow-sm border-0">
     <div class="card-header bg-white py-3">
         <h6 class="report-title mb-0 ps-3">

@@ -2,13 +2,7 @@
 
 @section('content')
 
-<style>
-    .report-card { border-radius: 10px; overflow: hidden; }
-    .report-title { color: #003f88; font-weight: 700; border-left: 4px solid #003f88; }
-    .report-filter { background: #f8fafc; border: 1px solid #e5eaf1; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
-    .report-frame { display: block; width: 100%; border: 1px solid #e5eaf1; border-radius: 8px; height: calc(100vh - 380px); min-height: 450px; }
-    .report-frame.full { height: calc(100vh - 190px); }
-</style>
+
 
 @php
     $reportUrl = $reportPrefix . '/BI_REPORT_DEPLOY/FinnanceAccounting/balance-sheet-mtd.aspx?' . http_build_query([

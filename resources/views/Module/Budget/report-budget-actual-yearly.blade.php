@@ -2,13 +2,6 @@
 
 @section('content')
 
-<style>
-    .report-card { border-radius: 10px; overflow: hidden; }
-    .report-title { color: #003f88; font-weight: 700; border-left: 4px solid #003f88; }
-    .report-filter { background: #f8fafc; border: 1px solid #e5eaf1; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
-    .report-frame { display: block; width: 100%; height: 800px; border: 1px solid #e5eaf1; border-radius: 8px; }
-</style>
-
 <div class="card report-card shadow-sm border-0">
     <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
         <h6 class="report-title mb-0 ps-3">

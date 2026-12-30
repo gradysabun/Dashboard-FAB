@@ -7,25 +7,9 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-
-    <style>
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(180deg, #003f88 0%, #00509d 60%, #d62828 100%);
-        }
-        .login-card { width: 100%; max-width: 400px; border: 0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
-        .login-logo { max-width: 160px; }
-        .login-title { color: #003f88; font-weight: 700; }
-        .btn-login { background: #003f88; border-color: #003f88; font-weight: 600; }
-        .btn-login:hover { background: #00509d; border-color: #00509d; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('public/css/shared.css') }}">
 </head>
-<body>
+<body class="login-page">
 
 <div class="card login-card">
     <div class="card-body p-4 p-md-5">
