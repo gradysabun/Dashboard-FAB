@@ -6,6 +6,8 @@ use App\Support\SimpleXlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SalesMarketingController extends Controller
 {
@@ -24,6 +26,64 @@ class SalesMarketingController extends Controller
         return view('module.SalesMarketing.download-excel-approval', [
             'date' => Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d'),
         ]);
+    }
+
+    public function downloadExcelPoPending(): View
+    {
+        return view('module.SalesMarketing.download-excel-po-pending', [
+            'date' => Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d'),
+        ]);
+    }
+
+    public function exportPoPending(Request $request): BinaryFileResponse
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        abort_unless(class_exists(\ZipArchive::class), 500, 'The PHP zip extension is not enabled.');
+
+        set_time_limit(900);
+
+        $name = 'PO_Pending_'.Carbon::now('Asia/Jakarta')->format('d-m-Y_His').'.xlsx';
+        $xlsx = new SimpleXlsxWriter;
+        $xlsxPath = null;
+        $downloadReady = false;
+
+        try {
+            $sheet = $xlsx->addSheet('sheet1');
+            $hasRows = false;
+
+            foreach ($this->poPendingRows($validated['date']) as $row) {
+                if (! $hasRows) {
+                    $xlsx->addRow(array_keys($row), true, $sheet);
+                    $hasRows = true;
+                }
+
+                $xlsx->addRow(array_values($row), false, $sheet);
+            }
+
+            if (! $hasRows) {
+                $xlsx->addRow(['No data found'], false, $sheet);
+            }
+
+            $xlsxPath = $xlsx->save();
+            $response = response()->download(
+                $xlsxPath,
+                $name,
+                ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+            )->deleteFileAfterSend(true);
+
+            $downloadReady = true;
+
+            return $response;
+        } finally {
+            $xlsx->discard();
+
+            if (! $downloadReady && $xlsxPath !== null && is_file($xlsxPath)) {
+                unlink($xlsxPath);
+            }
+        }
     }
 
     public function exportApproval(Request $request)
@@ -192,6 +252,23 @@ class SalesMarketingController extends Controller
     {
         $stmt = DB::connection()->getPdo()->prepare(
             'SET NOCOUNT ON; EXEC SFIBI_DataApproval_Real @Report_Dt = ?'
+        );
+
+        if (defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {
+            $stmt->setAttribute(\PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE, true);
+        }
+
+        $stmt->execute([str_replace('-', '', $date)]);
+
+        while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            yield $row;
+        }
+    }
+
+    private function poPendingRows(string $date): \Generator
+    {
+        $stmt = DB::connection()->getPdo()->prepare(
+            'SET NOCOUNT ON; EXEC SP_Daily_POPending_ @report_date = ?'
         );
 
         if (defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {

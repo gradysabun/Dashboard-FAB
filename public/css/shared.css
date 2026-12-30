@@ -212,6 +212,9 @@ body {
 }
 
 .main-content {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
     margin-left: var(--sidebar-width);
     padding: 30px;
     transition: margin-left .3s ease;
@@ -219,6 +222,23 @@ body {
 
 .main-content.expand {
     margin-left: var(--sidebar-collapsed-width);
+}
+
+.content-wrapper {
+    flex: 1 0 auto;
+}
+
+.app-footer {
+    display: flex;
+    min-width: 0;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding: 12px 30px;
+    color: var(--muted-color);
+    font-size: 12px;
+    text-align: right;
+    overflow-wrap: anywhere;
 }
 
 .report-card,
@@ -681,6 +701,10 @@ body {
 @media (max-width: 767px) {
     .main-content {
         padding: 18px 12px;
+    }
+
+    .app-footer {
+        padding: 12px;
     }
 
     .report-card .card-header {

@@ -1,7 +1,6 @@
-</div> 
-<div>
-<span>Sufiportal V2 - Established in 2026 by IT DWH.</span>
-</div>
+<footer class="app-footer">
+    <span>Sufiportal V2 - Established in 2026 by IT DWH.</span>
+</footer>
 <script>
     // =========================
     // SIDEBAR TOGGLE

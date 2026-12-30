@@ -20,8 +20,8 @@
         @yield('content')
     </div>
 
-    <!-- 3. Panggil Footer -->
     @include('Template.footer')
+</div>
 
 </body>
 </html>
