@@ -7,6 +7,7 @@ use App\Http\Controllers\ReportAccountingController;
 use App\Http\Controllers\ReportCfiController;
 use App\Http\Controllers\ReportBudgetController;
 use App\Http\Controllers\SalesMarketingController;
+use App\Http\Controllers\SalesApprovalController;
 
 // Login
 Route::get('/', [AuthController::class, 'index'])->name('login');
@@ -88,6 +89,18 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.salesmarketing.download-excel-sales-detail');
     Route::post('/report/download-excel-sales-detail', [SalesMarketingController::class, 'exportSalesDetail'])
         ->name('report.sales.sales-detail.export');
+    Route::get('/report/sales-apv-by-area', [SalesApprovalController::class, 'salesApvByArea'])
+        ->name('report.salesmarketing.apv-by-area');
+    Route::get('/report/sales-apv-by-area/areas', [SalesApprovalController::class, 'salesApvByAreaOptions'])
+        ->name('report.salesmarketing.apv-by-area.areas');
+    Route::get('/report/sales-apv-by-branch', [SalesApprovalController::class, 'salesApvByBranch'])
+        ->name('report.salesmarketing.apv-by-branch');
+    Route::get('/report/sales-apv-by-branch/options', [SalesApprovalController::class, 'salesApvByBranchOptions'])
+        ->name('report.salesmarketing.apv-by-branch.options');
+    Route::get('/report/sales-apv-by-product', [SalesApprovalController::class, 'salesApvByProduct'])
+        ->name('report.salesmarketing.apv-by-product');
+    Route::get('/report/sales-apv-by-product/options', [SalesApprovalController::class, 'salesApvByProductOptions'])
+        ->name('report.salesmarketing.apv-by-product.options');
     Route::get('/report/download-excel-sales-detail-compare', [SalesMarketingController::class, 'downloadExcelSalesDetailCompare'])
         ->name('report.salesmarketing.download-excel-sales-detail-compare');
     Route::post('/report/download-excel-sales-detail-compare', [SalesMarketingController::class, 'exportSalesDetailCompare'])
