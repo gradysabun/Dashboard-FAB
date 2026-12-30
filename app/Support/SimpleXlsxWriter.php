@@ -99,6 +99,24 @@ class SimpleXlsxWriter
         fwrite($this->sheets[$idx]['handle'], $xml . '</row>');
     }
 
+    public function discard(): void
+    {
+        foreach ($this->sheets as $sheet) {
+            if (is_resource($sheet['handle'])) {
+                fclose($sheet['handle']);
+            }
+        }
+
+        foreach ($this->tmpFiles as $file) {
+            if (is_file($file)) {
+                unlink($file);
+            }
+        }
+
+        $this->sheets = [];
+        $this->tmpFiles = [];
+    }
+
     /** Menyusun file .xlsx dan mengembalikan path-nya (hapus sendiri setelah dikirim). */
     public function save(): string
     {

@@ -19,6 +19,64 @@ class SalesMarketingController extends Controller
         ]);
     }
 
+    public function downloadExcelApproval()
+    {
+        return view('module.SalesMarketing.download-excel-approval', [
+            'date' => Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d'),
+        ]);
+    }
+
+    public function exportApproval(Request $request)
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        abort_unless(class_exists(\ZipArchive::class), 500, 'Ekstensi PHP zip belum aktif.');
+
+        set_time_limit(900);
+
+        $name = 'Approval_' . Carbon::now('Asia/Jakarta')->format('d-m-Y_His') . '.xlsx';
+        $xlsx = new SimpleXlsxWriter();
+        $xlsxPath = null;
+        $downloadReady = false;
+
+        try {
+            $sheet = $xlsx->addSheet('sheet1');
+            $hasRows = false;
+
+            foreach ($this->approvalRows($validated['date']) as $row) {
+                if (!$hasRows) {
+                    $xlsx->addRow(array_keys($row), true, $sheet);
+                    $hasRows = true;
+                }
+
+                $xlsx->addRow(array_values($row), false, $sheet);
+            }
+
+            if (!$hasRows) {
+                $xlsx->addRow(['Data Tidak Ditemukan'], false, $sheet);
+            }
+
+            $xlsxPath = $xlsx->save();
+            $response = response()->download(
+                $xlsxPath,
+                $name,
+                ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+            )->deleteFileAfterSend(true);
+
+            $downloadReady = true;
+
+            return $response;
+        } finally {
+            $xlsx->discard();
+
+            if (!$downloadReady && $xlsxPath !== null && is_file($xlsxPath)) {
+                unlink($xlsxPath);
+            }
+        }
+    }
+
     public function exportSalesDetail(Request $request)
     {
         $request->validate([
@@ -124,6 +182,23 @@ class SalesMarketingController extends Controller
 
         // Format YYYYMMDD selalu dibaca benar oleh SQL Server, apa pun pengaturan bahasanya
         $stmt->execute([str_replace('-', '', $date), $user]);
+
+        while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            yield $row;
+        }
+    }
+
+    private function approvalRows(string $date): \Generator
+    {
+        $stmt = DB::connection()->getPdo()->prepare(
+            'SET NOCOUNT ON; EXEC SFIBI_DataApproval_Real @Report_Dt = ?'
+        );
+
+        if (defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {
+            $stmt->setAttribute(\PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE, true);
+        }
+
+        $stmt->execute([str_replace('-', '', $date)]);
 
         while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             yield $row;

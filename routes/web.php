@@ -88,4 +88,8 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.salesmarketing.download-excel-sales-detail');
     Route::post('/report/download-excel-sales-detail', [SalesMarketingController::class, 'exportSalesDetail'])
         ->name('report.sales.sales-detail.export');
+    Route::get('/report/download-excel-approval', [SalesMarketingController::class, 'downloadExcelApproval'])
+        ->name('report.salesmarketing.download-excel-approval');
+    Route::post('/report/download-excel-approval', [SalesMarketingController::class, 'exportApproval'])
+        ->name('report.salesmarketing.download-excel-approval.export');
 });
