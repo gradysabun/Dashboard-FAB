@@ -8,6 +8,7 @@ use App\Http\Controllers\ReportCfiController;
 use App\Http\Controllers\ReportBudgetController;
 use App\Http\Controllers\SalesMarketingController;
 use App\Http\Controllers\SalesApprovalController;
+use App\Http\Controllers\CollectionReportController;
 
 // Login
 Route::get('/', [AuthController::class, 'index'])->name('login');
@@ -117,4 +118,10 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.salesmarketing.download-excel-pic-dealer');
     Route::post('/report/download-excel-pic-dealer', [SalesMarketingController::class, 'exportPicDealer'])
         ->name('report.salesmarketing.download-excel-pic-dealer.export');
+
+    // Collection
+    Route::get('/report/daily-wo', [CollectionReportController::class, 'dailyWo'])
+        ->name('report.collection.daily-wo');
+    Route::get('/report/daily-wo/options', [CollectionReportController::class, 'dailyWoOptions'])
+        ->name('report.collection.daily-wo.options');
 });
