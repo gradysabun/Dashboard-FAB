@@ -96,4 +96,8 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.salesmarketing.download-excel-po-pending');
     Route::post('/report/download-excel-po-pending', [SalesMarketingController::class, 'exportPoPending'])
         ->name('report.salesmarketing.download-excel-po-pending.export');
+    Route::get('/report/download-excel-pic-dealer', [SalesMarketingController::class, 'downloadExcelPicDealer'])
+        ->name('report.salesmarketing.download-excel-pic-dealer');
+    Route::post('/report/download-excel-pic-dealer', [SalesMarketingController::class, 'exportPicDealer'])
+        ->name('report.salesmarketing.download-excel-pic-dealer.export');
 });

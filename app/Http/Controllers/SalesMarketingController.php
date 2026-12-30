@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ReportAccountingModel;
 use App\Support\SimpleXlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -33,6 +35,76 @@ class SalesMarketingController extends Controller
         return view('module.SalesMarketing.download-excel-po-pending', [
             'date' => Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d'),
         ]);
+    }
+
+    public function downloadExcelPicDealer(ReportAccountingModel $reportAccountingModel): View
+    {
+        $branches = $reportAccountingModel->ledgerBranches();
+
+        return view('module.SalesMarketing.download-excel-pic-dealer', [
+            'branches' => $branches,
+            'selectedBranch' => (string) ($branches[0]->VALUE ?? ''),
+        ]);
+    }
+
+    public function exportPicDealer(Request $request, ReportAccountingModel $reportAccountingModel): BinaryFileResponse
+    {
+        $validated = $request->validate([
+            'branch' => ['required', 'string'],
+        ]);
+
+        $branches = $reportAccountingModel->ledgerBranches();
+        $branchValues = array_map(
+            static fn (object $branch): string => (string) $branch->VALUE,
+            $branches
+        );
+        $validated = validator($validated, [
+            'branch' => [Rule::in($branchValues)],
+        ])->validate();
+
+        abort_unless(class_exists(\ZipArchive::class), 500, 'The PHP zip extension is not enabled.');
+
+        set_time_limit(900);
+
+        $name = 'Dealer_PIC_List_'.Carbon::now('Asia/Jakarta')->format('d-m-Y_His').'.xlsx';
+        $xlsx = new SimpleXlsxWriter;
+        $xlsxPath = null;
+        $downloadReady = false;
+
+        try {
+            $sheet = $xlsx->addSheet('sheet1');
+            $hasRows = false;
+
+            foreach ($this->picDealerRows($validated['branch']) as $row) {
+                if (! $hasRows) {
+                    $xlsx->addRow(array_keys($row), true, $sheet);
+                    $hasRows = true;
+                }
+
+                $xlsx->addRow(array_values($row), false, $sheet);
+            }
+
+            if (! $hasRows) {
+                $xlsx->addRow(['No data found'], false, $sheet);
+            }
+
+            $xlsxPath = $xlsx->save();
+            $response = response()->download(
+                $xlsxPath,
+                $name,
+                ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+            )->deleteFileAfterSend(true);
+
+            $downloadReady = true;
+
+            return $response;
+        } finally {
+            $xlsx->discard();
+
+            if (! $downloadReady && $xlsxPath !== null && is_file($xlsxPath)) {
+                unlink($xlsxPath);
+            }
+        }
     }
 
     public function exportPoPending(Request $request): BinaryFileResponse
@@ -276,6 +348,23 @@ class SalesMarketingController extends Controller
         }
 
         $stmt->execute([str_replace('-', '', $date)]);
+
+        while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            yield $row;
+        }
+    }
+
+    private function picDealerRows(string $branch): \Generator
+    {
+        $stmt = DB::connection()->getPdo()->prepare(
+            'SET NOCOUNT ON; EXEC sp_PIC_Dealer @branch = ?'
+        );
+
+        if (defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {
+            $stmt->setAttribute(\PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE, true);
+        }
+
+        $stmt->execute([$branch]);
 
         while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             yield $row;
