@@ -124,4 +124,8 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.collection.daily-wo');
     Route::get('/report/daily-wo/options', [CollectionReportController::class, 'dailyWoOptions'])
         ->name('report.collection.daily-wo.options');
+    Route::get('/report/npf-summary', [CollectionReportController::class, 'npfSummary'])
+        ->name('report.collection.npf-summary');
+    Route::get('/report/npf-summary/options', [CollectionReportController::class, 'npfSummaryOptions'])
+        ->name('report.collection.npf-summary.options');
 });

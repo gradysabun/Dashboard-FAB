@@ -36,13 +36,13 @@ class DailyWoTest extends TestCase
                 ->once()
                 ->with('user-123', 'group-9')
                 ->andReturn([(object) ['PROD' => '4W']]);
-            $mock->shouldReceive('dailyWorkOrderAreas')
+            $mock->shouldReceive('areas')
                 ->once()
-                ->with('user-123', '4W')
+                ->with('user-123', '4W', 'daily-wo')
                 ->andReturn([(object) ['AreaName' => 'AREA-1', 'area' => 'Area One']]);
-            $mock->shouldReceive('dailyWorkOrderBranches')
+            $mock->shouldReceive('branches')
                 ->once()
-                ->with('user-123', '4W', 'AREA-1')
+                ->with('user-123', '4W', 'AREA-1', 'daily-wo')
                 ->andReturn([(object) ['BranchName' => 'BRANCH-1', 'branch' => 'Branch One']]);
         });
 
@@ -65,16 +65,16 @@ class DailyWoTest extends TestCase
     public function test_options_endpoint_returns_areas_and_branches_for_selected_portfolio(): void
     {
         $this->mock(CollectionReportModel::class, function (MockInterface $mock): void {
-            $mock->shouldReceive('dailyWorkOrderAreas')
+            $mock->shouldReceive('areas')
                 ->once()
-                ->with('user-123', '2W')
+                ->with('user-123', '2W', 'daily-wo')
                 ->andReturn([
                     (object) ['AreaName' => 'AREA-1', 'area' => 'Area One'],
                     (object) ['AreaName' => 'AREA-2', 'area' => 'Area Two'],
                 ]);
-            $mock->shouldReceive('dailyWorkOrderBranches')
+            $mock->shouldReceive('branches')
                 ->once()
-                ->with('user-123', '2W', 'AREA-2')
+                ->with('user-123', '2W', 'AREA-2', 'daily-wo')
                 ->andReturn([(object) ['BranchName' => 'BRANCH-2', 'branch' => 'Branch Two']]);
         });
 
@@ -103,13 +103,13 @@ class DailyWoTest extends TestCase
                 ->once()
                 ->with('user-123', 'group-9')
                 ->andReturn([(object) ['PROD' => '4W']]);
-            $mock->shouldReceive('dailyWorkOrderAreas')
+            $mock->shouldReceive('areas')
                 ->once()
-                ->with('user-123', '4W')
+                ->with('user-123', '4W', 'daily-wo')
                 ->andReturn([(object) ['AreaName' => 'AREA-1', 'area' => 'Area One']]);
-            $mock->shouldReceive('dailyWorkOrderBranches')
+            $mock->shouldReceive('branches')
                 ->once()
-                ->with('user-123', '4W', 'AREA-1')
+                ->with('user-123', '4W', 'AREA-1', 'daily-wo')
                 ->andReturn([(object) ['BranchName' => 'BRANCH-1', 'branch' => 'Branch One']]);
         });
 
