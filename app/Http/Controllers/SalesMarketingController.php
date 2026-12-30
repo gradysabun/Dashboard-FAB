@@ -23,6 +23,13 @@ class SalesMarketingController extends Controller
         ]);
     }
 
+    public function downloadExcelSalesDetailCompare(): View
+    {
+        return view('module.SalesMarketing.download-excel-sales-detail-compare', [
+            'date' => Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d'),
+        ]);
+    }
+
     public function downloadExcelApproval()
     {
         return view('module.SalesMarketing.download-excel-approval', [
@@ -225,6 +232,58 @@ class SalesMarketingController extends Controller
             : $this->csvResponse($date, $user, $name);
     }
 
+    public function exportSalesDetailCompare(Request $request): BinaryFileResponse
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        abort_unless(class_exists(\ZipArchive::class), 500, 'The PHP zip extension is not enabled.');
+
+        set_time_limit(900);
+
+        $user = (string) session('GROUP_ID');
+        $name = 'Sales_Detail_Compare_'.Carbon::now('Asia/Jakarta')->format('d-m-Y_His').'.xlsx';
+        $xlsx = new SimpleXlsxWriter;
+        $xlsxPath = null;
+        $downloadReady = false;
+
+        try {
+            $sheet = $xlsx->addSheet('sheet1');
+            $hasRows = false;
+
+            foreach ($this->salesDetailCompareRows($validated['date'], $user) as $row) {
+                if (! $hasRows) {
+                    $xlsx->addRow(array_keys($row), true, $sheet);
+                    $hasRows = true;
+                }
+
+                $xlsx->addRow(array_values($row), false, $sheet);
+            }
+
+            if (! $hasRows) {
+                $xlsx->addRow(['No data found'], false, $sheet);
+            }
+
+            $xlsxPath = $xlsx->save();
+            $response = response()->download(
+                $xlsxPath,
+                $name,
+                ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+            )->deleteFileAfterSend(true);
+
+            $downloadReady = true;
+
+            return $response;
+        } finally {
+            $xlsx->discard();
+
+            if (! $downloadReady && $xlsxPath !== null && is_file($xlsxPath)) {
+                unlink($xlsxPath);
+            }
+        }
+    }
+
     /** CSV dikirim bertahap: baris ditulis ke browser begitu dibaca dari SQL Server. */
     private function csvResponse(string $date, string $user, string $name)
     {
@@ -313,6 +372,23 @@ class SalesMarketingController extends Controller
         }
 
         // Format YYYYMMDD selalu dibaca benar oleh SQL Server, apa pun pengaturan bahasanya
+        $stmt->execute([str_replace('-', '', $date), $user]);
+
+        while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            yield $row;
+        }
+    }
+
+    private function salesDetailCompareRows(string $date, string $user): \Generator
+    {
+        $stmt = DB::connection()->getPdo()->prepare(
+            'SET NOCOUNT ON; EXEC SFIBI_DailySales_Collectibility_detail_list_PPD_NPWP_Compare_v1 @Report_Dt = ?, @user = ?'
+        );
+
+        if (defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {
+            $stmt->setAttribute(\PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE, true);
+        }
+
         $stmt->execute([str_replace('-', '', $date), $user]);
 
         while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
