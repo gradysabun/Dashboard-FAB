@@ -217,7 +217,7 @@
             <div>
                 <h6>
                     <i class="fa-solid fa-chart-line me-2"></i>
-                    Monitoring Performance Nasional
+                    National Performance Monitoring
                 </h6>
                 <small class="text-muted">
                     National Performance Monitoring
@@ -267,7 +267,7 @@
             <iframe
                 src="{{ $nationalUrl }}"
                 class="dashboard-frame frame-national"
-                title="Monitoring Performance Nasional"
+                title="National Performance Monitoring"
                 loading="lazy">
             </iframe>
 

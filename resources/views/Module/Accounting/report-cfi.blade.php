@@ -5,21 +5,21 @@
 <div class="card report-card shadow-sm border-0">
     <div class="card-header bg-white py-3">
         <h6 class="report-title mb-0 ps-3">
-            <i class="fa-solid fa-file-contract me-2"></i>Laporan CFI &amp; Contract
+            <i class="fa-solid fa-file-contract me-2"></i>CFI &amp; Contract Report
         </h6>
     </div>
 
     <div class="card-body p-3">
 
         @if ($failed)
-            <div class="alert alert-warning">Sebagian data gagal dimuat. Silakan coba lagi atau hubungi IT.</div>
+            <div class="alert alert-warning">Some data could not be loaded. Please try again or contact IT.</div>
         @endif
 
         <form method="GET" action="{{ route('report.cfi') }}" class="row g-3 align-items-end mb-3 pb-3 border-bottom">
             <div class="col-lg-3 col-md-6">
-                <label class="form-label fw-semibold">Periode Laporan</label>
+                <label class="form-label fw-semibold">Report Period</label>
                 <select name="period" id="monthSelect" class="form-select" required>
-                    <option value="">-- Pilih Bulan --</option>
+                    <option value="">-- Select Month --</option>
                     @foreach ($periods as $p)
                         <option value="{{ $p['value'] }}" @selected($selectedEOM === $p['value'])>{{ $p['label'] }}</option>
                     @endforeach
@@ -39,7 +39,7 @@
 
             <div class="col-auto">
                 <button type="submit" class="btn btn-primary">
-                    <i class="fa-solid fa-magnifying-glass me-1"></i>Tampilkan Laporan
+                    <i class="fa-solid fa-magnifying-glass me-1"></i>Show Report
                 </button>
             </div>
 
@@ -74,7 +74,7 @@
             </div>
         @else
             <div class="alert alert-info text-center mb-0">
-                Silakan pilih <b>Periode Laporan</b> di atas, lalu klik tombol <b>Tampilkan Laporan</b>.
+                Select a <b>Report Period</b> above, then click <b>Show Report</b>.
             </div>
         @endif
 
@@ -179,12 +179,12 @@
                 sectionHeader: "No. of Contract",
                 spSource: "etm",
                 rows: [
-                    { title: "06. 61 - 72 (6 Tahun)", spDesc: "06. 61 - 72 (6 Tahun)" },
-                    { title: "05. 49 - 60 (5 Tahun)", spDesc: "05. 49 - 60 (5 Tahun)" },
-                    { title: "04. 37 - 48 (4 Tahun)", spDesc: "04. 37 - 48 (4 Tahun)" },
-                    { title: "03. 25 - 36 (3 Tahun)", spDesc: "03. 25 - 36 (3 Tahun)" },
-                    { title: "02. 13 - 24 (2 Tahun)", spDesc: "02. 13 - 24 (2 Tahun)" },
-                    { title: "01. 1 - 12 (1 Tahun)", spDesc: "01. 1 - 12 (1 Tahun)" },
+                    { title: "06. 61 - 72 (6 Years)", spDesc: "06. 61 - 72 (6 Tahun)" },
+                    { title: "05. 49 - 60 (5 Years)", spDesc: "05. 49 - 60 (5 Tahun)" },
+                    { title: "04. 37 - 48 (4 Years)", spDesc: "04. 37 - 48 (4 Tahun)" },
+                    { title: "03. 25 - 36 (3 Years)", spDesc: "03. 25 - 36 (3 Tahun)" },
+                    { title: "02. 13 - 24 (2 Years)", spDesc: "02. 13 - 24 (2 Tahun)" },
+                    { title: "01. 1 - 12 (1 Year)", spDesc: "01. 1 - 12 (1 Tahun)" },
                     { title: "Total", spDesc: "Tenor Total", isTotal: true, isCalculatedTotal: true }
                 ]
             },
@@ -192,12 +192,12 @@
                 sectionHeader: "Early Termination - TAC Reversal (in IDR Million)",
                 spSource: "etm_amount",
                 rows: [
-                    { title: "06. 61 - 72 (6 Tahun)", spDesc: "06. 61 - 72 (6 Tahun)", isDecimal: true },
-                    { title: "05. 49 - 60 (5 Tahun)", spDesc: "05. 49 - 60 (5 Tahun)", isDecimal: true },
-                    { title: "04. 37 - 48 (4 Tahun)", spDesc: "04. 37 - 48 (4 Tahun)", isDecimal: true },
-                    { title: "03. 25 - 36 (3 Tahun)", spDesc: "03. 25 - 36 (3 Tahun)", isDecimal: true },
-                    { title: "02. 13 - 24 (2 Tahun)", spDesc: "02. 13 - 24 (2 Tahun)", isDecimal: true },
-                    { title: "01. 1 - 12 (1 Tahun)", spDesc: "01. 1 - 12 (1 Tahun)", isDecimal: true },
+                    { title: "06. 61 - 72 (6 Years)", spDesc: "06. 61 - 72 (6 Tahun)", isDecimal: true },
+                    { title: "05. 49 - 60 (5 Years)", spDesc: "05. 49 - 60 (5 Tahun)", isDecimal: true },
+                    { title: "04. 37 - 48 (4 Years)", spDesc: "04. 37 - 48 (4 Tahun)", isDecimal: true },
+                    { title: "03. 25 - 36 (3 Years)", spDesc: "03. 25 - 36 (3 Tahun)", isDecimal: true },
+                    { title: "02. 13 - 24 (2 Years)", spDesc: "02. 13 - 24 (2 Tahun)", isDecimal: true },
+                    { title: "01. 1 - 12 (1 Year)", spDesc: "01. 1 - 12 (1 Tahun)", isDecimal: true },
                     { title: "Total", spDesc: "TAC Total", isTotal: true, isCalculatedTotal: true, isDecimal: true }
                 ]
             }
@@ -402,7 +402,7 @@
         const label = btn.innerHTML;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyiapkan 2 file...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Preparing 2 files...';
 
         try {
             const results = await Promise.allSettled(
@@ -413,7 +413,7 @@
                 .forEach(r => saveBlob(r.value.blob, r.value.name));
 
             if (results.some(r => r.status === 'rejected')) {
-                alert('Sebagian file gagal dibuat. Cek storage/logs/laravel.log.');
+                alert('Some files could not be created. Check storage/logs/laravel.log.');
             }
         } finally {
             btn.disabled = false;
@@ -447,14 +447,14 @@
 
     // Export summary: tabel kecil, tetap dari HTML dashboard
     function exportSummary() {
-        let filename = 'LAPORAN_CFI_SUMMARY';
+        let filename = 'CFI_REPORT_SUMMARY';
 
         if (selectedEOM) {
-            const monthNamesUpper = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+            const monthNamesUpper = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
             const parts = selectedEOM.split('-');
             const monthIdx = parseInt(parts[1], 10) - 1;
             if (parts.length >= 2 && monthIdx >= 0 && monthIdx < 12) {
-                filename = `LAPORAN_CFI_${monthNamesUpper[monthIdx]}_${parts[0]}_SUMMARY`;
+                filename = `CFI_REPORT_${monthNamesUpper[monthIdx]}_${parts[0]}_SUMMARY`;
             }
         }
 

@@ -15,7 +15,7 @@
     <div class="card-body p-3">
 
         @if ($failed)
-            <div class="alert alert-warning">Daftar branch gagal dimuat. Silakan coba lagi atau hubungi IT.</div>
+            <div class="alert alert-warning">The branch list could not be loaded. Please try again or contact IT.</div>
         @endif
 
         <form method="GET" action="{{ route('report.budget.monitoring-growth-branch') }}" id="filterForm" class="report-filter">
@@ -49,7 +49,7 @@
             <iframe src="{{ $iframeUrl }}" class="report-frame" id="reportFrame" title="Monitoring Growth Budget Actual Branch"></iframe>
         @else
             <div class="alert alert-info text-center mb-0">
-                Silakan pilih <b>Date</b> dan <b>Branch</b>, lalu klik <b>Search</b>.
+                Select a <b>Date</b> and <b>Branch</b>, then click <b>Search</b>.
             </div>
         @endif
     </div>

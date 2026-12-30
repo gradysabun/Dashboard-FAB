@@ -30,11 +30,11 @@
                 <input type="date" name="period" id="period" value="{{ $currentPeriod }}">
             </div>
 
-            <button type="submit" class="sfi-btn">TAMPILKAN DATA</button>
+            <button type="submit" class="sfi-btn">SHOW DATA</button>
         </form>
 
         @if ($failed)
-            <div class="sfi-note highlight">Sebagian data gagal dimuat. Hubungi IT.</div>
+            <div class="sfi-note highlight">Some data could not be loaded. Please contact IT.</div>
         @endif
 
         <div class="sfi-grid grid-3-col">
@@ -71,7 +71,7 @@
             @else
                 <div>
                     <span class="icon">📊</span>
-                    Silakan pilih data di menu samping, lalu klik TAMPILKAN DATA.
+                    Select data from the side menu, then click SHOW DATA.
                 </div>
             @endif
         </div>
@@ -86,7 +86,7 @@
             <div>
                 <div class="spinner-border text-primary mb-3" role="status"></div>
                 <div class="sfi-empty-title">
-                    Sedang Memuat Laporan...
+                    Loading report...
                 </div>
             </div>`;
     });

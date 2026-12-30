@@ -40,7 +40,7 @@
         const label = btn.innerHTML;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyiapkan file...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Preparing file...';
         msg.innerHTML = '';
 
         try {
@@ -51,7 +51,7 @@
             });
 
             if (!res.ok) {
-                let text = 'Gagal membuat file. Silakan hubungi IT.';
+                let text = 'Unable to create the file. Please contact IT.';
                 try { text = (await res.json()).message || text; } catch (_) {}
                 throw new Error(text);
             }

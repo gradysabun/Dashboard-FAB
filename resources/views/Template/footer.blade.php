@@ -1,6 +1,6 @@
 </div> 
 <div>
-<span>Sufiportal-V2 est 2026 by it dwh</span>
+<span>Sufiportal V2 - Established in 2026 by IT DWH.</span>
 </div>
 <script>
     // =========================

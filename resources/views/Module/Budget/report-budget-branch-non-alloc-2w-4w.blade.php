@@ -15,7 +15,7 @@
     <div class="card-body p-3">
 
         @if ($failed)
-            <div class="alert alert-warning">Daftar branch gagal dimuat. Silakan coba lagi atau hubungi IT.</div>
+            <div class="alert alert-warning">The branch list could not be loaded. Please try again or contact IT.</div>
         @endif
 
         <form method="GET" action="{{ route('report.budget.branch-non-alloc-2w-4w') }}" id="filterForm" class="report-filter">
@@ -49,7 +49,7 @@
             <iframe src="{{ $iframeUrl }}" class="report-frame" id="reportFrame" title="Report Budget Branch Non Alloc 2W 4W"></iframe>
         @else
             <div class="alert alert-info text-center mb-0">
-                Branch tidak tersedia untuk user ini.
+                No branch is available for this user.
             </div>
         @endif
     </div>

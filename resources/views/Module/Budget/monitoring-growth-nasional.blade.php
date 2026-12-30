@@ -5,7 +5,7 @@
 <div class="card report-card shadow-sm border-0">
     <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
         <h6 class="report-title mb-0 ps-3">
-            <i class="fa-solid fa-chart-line me-2"></i>Monitoring Growth Budget Actual Nasional
+            <i class="fa-solid fa-chart-line me-2"></i>National Budget vs. Actual Growth Monitoring
         </h6>
         <button type="button" class="btn btn-outline-primary btn-sm" id="toggleFilter">
             <i class="fa-solid fa-filter me-1"></i><span id="toggleText">Hide Filter</span>
@@ -32,7 +32,7 @@
             </div>
         </form>
 
-        <iframe src="{{ $iframeUrl }}" class="report-frame" id="reportFrame" title="Monitoring Growth Budget Actual Nasional"></iframe>
+        <iframe src="{{ $iframeUrl }}" class="report-frame" id="reportFrame" title="National Budget vs. Actual Growth Monitoring"></iframe>
     </div>
 </div>
 

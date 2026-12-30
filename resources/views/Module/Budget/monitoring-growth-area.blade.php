@@ -15,7 +15,7 @@
     <div class="card-body p-3">
 
         @if ($failed)
-            <div class="alert alert-warning">Daftar area gagal dimuat. Silakan coba lagi atau hubungi IT.</div>
+            <div class="alert alert-warning">The area list could not be loaded. Please try again or contact IT.</div>
         @endif
 
         <form method="GET" action="{{ route('report.budget.monitoring-growth-area') }}" id="filterForm" class="report-filter">
@@ -28,7 +28,7 @@
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label fw-semibold">Area</label>
                     <select name="area" class="form-select" required>
-                        <option value="">-- PILIH AREA --</option>
+                        <option value="">-- SELECT AREA --</option>
                         @foreach ($areas as $a)
                             <option value="{{ $a['AreaVal'] }}" @selected($area === (string) $a['AreaVal'])>{{ $a['AreaName'] }}</option>
                         @endforeach
@@ -50,7 +50,7 @@
             <iframe src="{{ $iframeUrl }}" class="report-frame" id="reportFrame" title="Monitoring Growth Budget Actual Area"></iframe>
         @else
             <div class="alert alert-info text-center mb-0">
-                Silakan pilih <b>Date</b> dan <b>Area</b>, lalu klik <b>Search</b>.
+                Select a <b>Date</b> and <b>Area</b>, then click <b>Search</b>.
             </div>
         @endif
     </div>

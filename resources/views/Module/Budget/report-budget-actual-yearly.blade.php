@@ -15,7 +15,7 @@
     <div class="card-body p-3">
 
         @if ($failed)
-            <div class="alert alert-warning">Daftar cost center gagal dimuat. Silakan coba lagi atau hubungi IT.</div>
+            <div class="alert alert-warning">The cost center list could not be loaded. Please try again or contact IT.</div>
         @endif
 
         <form method="GET" action="{{ route('report.budget.actual-yearly') }}" id="filterForm" class="report-filter">
@@ -49,7 +49,7 @@
             <iframe src="{{ $iframeUrl }}" class="report-frame" scrolling="no" title="Report Budget Actual Yearly"></iframe>
         @else
             <div class="alert alert-info text-center mb-0">
-                Cost center tidak tersedia untuk user ini.
+                No cost center is available for this user.
             </div>
         @endif
     </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,14 +17,12 @@
         <div class="text-center mb-4">
             <img src="{{ asset('public/img/suzukifinance.png') }}" class="login-logo mb-3" alt="Logo">
             <h5 class="login-title mb-1">Dashboard Accounting &amp; Budget</h5>
-            <div class="text-muted small">Silakan login untuk melanjutkan</div>
+            <div class="text-muted small">Please sign in to continue.</div>
         </div>
 
         @if ($errors->any())
-            <div class="alert alert-danger py-2 small">
-                @foreach ($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
+            <div class="alert alert-danger py-2 small" role="alert">
+                Username and Password doesn't match.
             </div>
         @endif
 
@@ -47,7 +45,7 @@
                     <input type="password" id="password" name="password" class="form-control"
                            autocomplete="current-password" required>
                     <button type="button" class="btn btn-outline-secondary" id="togglePassword"
-                            tabindex="-1" aria-label="Tampilkan password">
+                            tabindex="-1" aria-label="Show password">
                         <i class="fa-regular fa-eye"></i>
                     </button>
                 </div>
@@ -60,11 +58,21 @@
     </div>
 
     <div class="card-footer bg-transparent border-0 text-center text-muted small pb-3">
-        Sufiportal-V2 est 2026 by it dwh
+        Sufiportal V2 - Established in 2026 by IT DWH.
     </div>
 </div>
 
 <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginButton = document.getElementById('btnLogin');
+    const loginButtonLabel = loginButton.innerHTML;
+
+    function resetLoginState() {
+        loginForm.dataset.submitting = 'false';
+        loginButton.disabled = false;
+        loginButton.innerHTML = loginButtonLabel;
+    }
+
     // Tampilkan / sembunyikan password
     document.getElementById('togglePassword').addEventListener('click', function () {
         const input = document.getElementById('password');
@@ -72,14 +80,23 @@
 
         input.type = show ? 'text' : 'password';
         this.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
 
     // Cegah kirim dua kali
-    document.getElementById('loginForm').addEventListener('submit', function () {
-        const btn = document.getElementById('btnLogin');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memeriksa...';
+    loginForm.addEventListener('submit', function (event) {
+        if (loginForm.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        loginForm.dataset.submitting = 'true';
+        loginButton.disabled = true;
+        loginButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Checking...';
     });
+
+    window.addEventListener('pagehide', resetLoginState);
+    window.addEventListener('pageshow', resetLoginState);
 </script>
 
 </body>

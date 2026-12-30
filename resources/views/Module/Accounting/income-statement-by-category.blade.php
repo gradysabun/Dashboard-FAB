@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <label class="form-label fw-semibold">Unit Bisnis</label>
+                    <label class="form-label fw-semibold">Business Unit</label>
                     <select name="unitbisnis" id="unitbisnis" class="form-select">
                         @foreach ($units as $u)
                             <option value="{{ $u->ParameterValue }}" @selected($unitbisnis == $u->ParameterValue)>{{ $u->ParameterLabel }}</option>
@@ -90,11 +90,11 @@
             const rows = await res.json();
 
             if (unit.value !== '') {
-                branch.add(new Option('--SILAHKAN PILIH--', '%'));
+                branch.add(new Option('-- SELECT --', '%'));
             }
             rows.forEach(r => branch.add(new Option(r.ParameterLabel, r.ParameterValue)));
         } catch (e) {
-            branch.add(new Option('Gagal memuat branch', ''));
+            branch.add(new Option('Unable to load branches', ''));
         }
     });
 
