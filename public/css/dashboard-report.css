@@ -1,0 +1,102 @@
+
+/* =========================================
+   DASHBOARD REPORT
+========================================= */
+
+.dashboard-title {
+    color: #003f88;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.dashboard-subtitle {
+    color: #6c757d;
+    font-size: 13px;
+}
+
+/* =========================================
+   FILTER CARD
+========================================= */
+
+.filter-card {
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+
+/* =========================================
+   SEARCH BUTTON
+========================================= */
+
+.btn-search {
+    background: #003f88;
+    border: 1px solid #003f88;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-search:hover {
+    background: #00509d;
+    border-color: #00509d;
+    color: #fff;
+}
+
+/* =========================================
+   REPORT CARD
+========================================= */
+
+.report-card {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+
+.report-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5eaf1;
+    border-left: 4px solid #003f88;
+}
+
+.report-header h6 {
+    color: #003f88;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+/* =========================================
+   IFRAME
+========================================= */
+
+.myFrame {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 180px);
+    min-height: 800px;
+    border: none;
+    background: #fff;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 767px) {
+
+    .dashboard-title {
+        font-size: 19px;
+    }
+
+    .filter-card {
+        padding: 15px;
+    }
+
+    .myFrame {
+        height: 750px;
+    }
+
+}

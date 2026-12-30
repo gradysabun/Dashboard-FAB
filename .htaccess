@@ -1,0 +1,11 @@
+Options -Indexes
+RewriteEngine On
+
+# Blokir file dan folder sensitif
+RewriteRule ^\.env - [F,L]
+RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)/ - [F,L]
+
+# Teruskan semua yang bukan file/folder asli ke index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]

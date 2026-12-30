@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\SimpleXlsxWriter;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class SalesMarketingController extends Controller
+{
+    // Excel regional Indonesia memakai ';'. Ganti ',' kalau Excel kamu berbahasa Inggris.
+    private const CSV_DELIMITER = ';';
+
+    public function downloadExcelSalesDetail()
+    {
+        return view('module.SalesMarketing.download-excel-sales-detail', [
+            'date' => Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d'),
+        ]);
+    }
+
+    public function exportSalesDetail(Request $request)
+    {
+        $request->validate([
+            'date'   => ['required', 'date_format:Y-m-d'],
+            'format' => ['nullable', 'in:csv,xlsx'],
+        ]);
+
+        $date = $request->input('date');
+        $user = (string) session('GROUP_ID');   // dibaca di sini, sebelum stream dimulai
+        $name = 'Sales_Detail_' . Carbon::now('Asia/Jakarta')->format('d-m-Y_His');
+
+        return $request->input('format', 'csv') === 'xlsx'
+            ? $this->xlsxResponse($date, $user, $name)
+            : $this->csvResponse($date, $user, $name);
+    }
+
+    /** CSV dikirim bertahap: baris ditulis ke browser begitu dibaca dari SQL Server. */
+    private function csvResponse(string $date, string $user, string $name)
+    {
+        return response()->streamDownload(function () use ($date, $user) {
+            set_time_limit(900);
+
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");   // BOM supaya Excel membaca UTF-8
+            $this->flushOutput();           // download langsung muncul di browser
+
+            $count = 0;
+
+            try {
+                foreach ($this->salesDetailRows($date, $user) as $row) {
+                    if ($count === 0) {
+                        fputcsv($out, array_keys($row), self::CSV_DELIMITER, '"', '');
+                    }
+
+                    fputcsv($out, array_values($row), self::CSV_DELIMITER, '"', '');
+
+                    if (++$count % 2000 === 0) {
+                        $this->flushOutput();
+                    }
+                }
+
+                if ($count === 0) {
+                    fputcsv($out, ['Data Tidak Ditemukan'], self::CSV_DELIMITER, '"', '');
+                }
+            } catch (\Throwable $e) {
+                report($e);
+                fputcsv($out, ['GAGAL: data tidak lengkap, hubungi IT'], self::CSV_DELIMITER, '"', '');
+            }
+
+            fclose($out);
+        }, $name . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Excel: dibuat penuh dulu, lalu dikirim (tanpa zip). */
+    private function xlsxResponse(string $date, string $user, string $name)
+    {
+        abort_unless(class_exists(\ZipArchive::class), 500, 'Ekstensi PHP zip belum aktif.');
+
+        set_time_limit(900);
+
+        $xlsx = new SimpleXlsxWriter();
+
+        try {
+            $sheet = null;
+
+            foreach ($this->salesDetailRows($date, $user) as $row) {
+                if ($sheet === null) {
+                    $sheet = $xlsx->addSheet('sheet1');
+                    $xlsx->addRow(array_keys($row), true, $sheet);   // header tebal
+                }
+
+                $xlsx->addRow(array_values($row), false, $sheet);
+            }
+
+            if ($sheet === null) {
+                $xlsx->addRow(['Data Tidak Ditemukan'], false, $xlsx->addSheet('sheet1'));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            @unlink($xlsx->save());   // bersihkan file sementara
+
+            return response()->json(['message' => 'Gagal mengambil data.'], 500);
+        }
+
+        return response()->download(
+            $xlsx->save(),
+            $name . '.xlsx',
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        )->deleteFileAfterSend(true);
+    }
+
+    /** Baris dibaca satu per satu (streaming) dari SP, jadi memori tetap kecil. */
+    private function salesDetailRows(string $date, string $user): \Generator
+    {
+        $stmt = DB::connection()->getPdo()->prepare(
+            'SET NOCOUNT ON; EXEC SFIBI_DailySales_Collectibility_detail_list_PPD_NPWP_V1 @Report_Dt = ?, @user = ?'
+        );
+
+        // Angka tetap bertipe angka (bukan teks)
+        if (defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {
+            $stmt->setAttribute(\PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE, true);
+        }
+
+        // Format YYYYMMDD selalu dibaca benar oleh SQL Server, apa pun pengaturan bahasanya
+        $stmt->execute([str_replace('-', '', $date), $user]);
+
+        while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            yield $row;
+        }
+    }
+
+    private function flushOutput(): void
+    {
+        if (ob_get_level() > 0) {
+            @ob_flush();
+        }
+
+        flush();
+    }
+}
