@@ -128,4 +128,8 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.collection.npf-summary');
     Route::get('/report/npf-summary/options', [CollectionReportController::class, 'npfSummaryOptions'])
         ->name('report.collection.npf-summary.options');
+    Route::get('/report/npf-detail', [CollectionReportController::class, 'npfDetail'])
+        ->name('report.collection.npf-detail');
+    Route::get('/report/npf-detail/options', [CollectionReportController::class, 'npfDetailOptions'])
+        ->name('report.collection.npf-detail.options');
 });

@@ -18,7 +18,7 @@ class CollectionReportModel
     {
         $procedure = match ($reportType) {
             'daily-wo' => 'SP_LOV_GET_Area_filter_20',
-            'npf-summary' => 'SP_LOV_GET_Area_filter_2020',
+            'npf-summary', 'npf-detail' => 'SP_LOV_GET_Area_filter_2020',
         };
 
         return DB::select("SET NOCOUNT ON; EXEC {$procedure} ?, ?", [$userId, $portfolio]);
@@ -28,7 +28,7 @@ class CollectionReportModel
     {
         $procedure = match ($reportType) {
             'daily-wo' => 'SP_LOV_GET_Branch_filter_2020',
-            'npf-summary' => 'SP_LOV_GET_BRANCH_2020',
+            'npf-summary', 'npf-detail' => 'SP_LOV_GET_BRANCH_2020',
         };
 
         return DB::select(

@@ -34,6 +34,23 @@ class CollectionReportController extends Controller
             'branchLabel' => 'Branch',
             'viewTypes' => [],
         ],
+        'npf-detail' => [
+            'title' => 'NPF Performance Detail',
+            'route' => 'report.collection.npf-detail',
+            'optionsRoute' => 'report.collection.npf-detail.options',
+            'portfolioLabel' => 'Unit Business',
+            'portfolios' => [
+                '%' => 'ALL',
+                'NMC' => 'NMC',
+                'UMC' => 'UMC',
+                'New Car' => 'NEW CAR',
+                'ALL MC' => 'ALL MC',
+            ],
+            'reportPath' => '/BI_REPORT_DEPLOY/Collection/CollectionSummary/NpfPerformanceDetail.aspx',
+            'portfolioParameter' => 'Product',
+            'branchLabel' => 'Branch',
+            'viewTypes' => [],
+        ],
     ];
 
     public function dailyWo(Request $request, CollectionReportModel $model): View
@@ -54,6 +71,16 @@ class CollectionReportController extends Controller
     public function npfSummaryOptions(Request $request, CollectionReportModel $model): JsonResponse
     {
         return $this->reportOptions($request, $model, 'npf-summary');
+    }
+
+    public function npfDetail(Request $request, CollectionReportModel $model): View
+    {
+        return $this->showReport($request, $model, 'npf-detail');
+    }
+
+    public function npfDetailOptions(Request $request, CollectionReportModel $model): JsonResponse
+    {
+        return $this->reportOptions($request, $model, 'npf-detail');
     }
 
     private function showReport(Request $request, CollectionReportModel $model, string $reportType): View
