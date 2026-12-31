@@ -11,6 +11,21 @@ use Illuminate\View\View;
 
 class CollectionReportController extends Controller
 {
+    private const PERFORMANCE_REPORTS = [
+        'branch' => [
+            'title' => 'Collection Performance by Branch',
+            'route' => 'report.collection.performance-branch',
+            'optionsRoute' => 'report.collection.performance-branch.options',
+            'reportPath' => '/BI_REPORT_DEPLOY/Collection/PerformancePIC/SFIBI_Performance_PIC_FR.aspx',
+        ],
+        'ho' => [
+            'title' => 'Collection Performance HO',
+            'route' => 'report.collection.performance-ho',
+            'optionsRoute' => 'report.collection.performance-ho.options',
+            'reportPath' => '/BI_REPORT_DEPLOY/Collection/PerformancePIC/SFIBI_Performance_PIC_HO.aspx',
+        ],
+    ];
+
     private const REPORTS = [
         'daily-wo' => [
             'title' => 'Daily Work Order by Branch',
@@ -18,7 +33,7 @@ class CollectionReportController extends Controller
             'optionsRoute' => 'report.collection.daily-wo.options',
             'portfolioLabel' => 'Portfolio',
             'portfolios' => ['%' => 'ALL', '4W' => '4W', '2W' => '2W'],
-            'reportPath' => '/Collection/daily-wo-by-branch.aspx',
+            'reportPath' => '/BI_REPORT_DEPLOY/Collection/daily-wo-by-branch.aspx',
             'portfolioParameter' => null,
             'branchLabel' => 'branch',
             'viewTypes' => ['Unit', 'Amount'],
@@ -85,6 +100,30 @@ class CollectionReportController extends Controller
 
     public function collectionPerformanceBranch(Request $request, CollectionReportModel $model): View
     {
+        return $this->showCollectionPerformance($request, $model, 'branch');
+    }
+
+    public function collectionPerformanceHo(Request $request, CollectionReportModel $model): View
+    {
+        return $this->showCollectionPerformance($request, $model, 'ho');
+    }
+
+    public function collectionPerformanceBranchOptions(Request $request, CollectionReportModel $model): JsonResponse
+    {
+        return $this->collectionPerformanceOptions($request, $model);
+    }
+
+    public function collectionPerformanceHoOptions(Request $request, CollectionReportModel $model): JsonResponse
+    {
+        return $this->collectionPerformanceOptions($request, $model);
+    }
+
+    private function showCollectionPerformance(
+        Request $request,
+        CollectionReportModel $model,
+        string $reportType
+    ): View {
+        $configuration = self::PERFORMANCE_REPORTS[$reportType];
         $userId = (string) session('USER_ID_BI');
         $areas = $model->collectionPerformanceAreas($userId);
         $areaValues = array_map(
@@ -132,7 +171,7 @@ class CollectionReportController extends Controller
                 'OD' => $selectedStatusOd,
             ];
             $iframeUrl = $reportPrefix
-                .'/BI_REPORT_DEPLOY/Collection/PerformancePIC/SFIBI_Performance_PIC_FR.aspx?'
+                .$configuration['reportPath'].'?'
                 .http_build_query($parameters);
         }
 
@@ -142,6 +181,9 @@ class CollectionReportController extends Controller
             'date' => $date,
             'iframeUrl' => $iframeUrl,
             'maxDate' => Carbon::now('Asia/Jakarta')->format('Y-m-d'),
+            'optionsRoute' => $configuration['optionsRoute'],
+            'reportRoute' => $configuration['route'],
+            'reportTitle' => $configuration['title'],
             'selectedArea' => $selectedArea,
             'selectedBranch' => $selectedBranch,
             'selectedStatus' => $selectedStatus,
@@ -150,7 +192,7 @@ class CollectionReportController extends Controller
         ]);
     }
 
-    public function collectionPerformanceBranchOptions(Request $request, CollectionReportModel $model): JsonResponse
+    private function collectionPerformanceOptions(Request $request, CollectionReportModel $model): JsonResponse
     {
         $userId = (string) session('USER_ID_BI');
         $areas = $model->collectionPerformanceAreas($userId);

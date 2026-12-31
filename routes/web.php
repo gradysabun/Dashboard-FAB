@@ -1,14 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ReportAccountingController;
-use App\Http\Controllers\ReportCfiController;
-use App\Http\Controllers\ReportBudgetController;
-use App\Http\Controllers\SalesMarketingController;
-use App\Http\Controllers\SalesApprovalController;
 use App\Http\Controllers\CollectionReportController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DbaMonitoringController;
+use App\Http\Controllers\ReportAccountingController;
+use App\Http\Controllers\ReportBudgetController;
+use App\Http\Controllers\ReportCfiController;
+use App\Http\Controllers\SalesApprovalController;
+use App\Http\Controllers\SalesMarketingController;
+use Illuminate\Support\Facades\Route;
 
 // Login
 Route::get('/', [AuthController::class, 'index'])->name('login');
@@ -85,7 +86,7 @@ Route::middleware('custom.auth')->group(function () {
     Route::get('/report/report-budget-actual-control-yearly-allbranch', [ReportBudgetController::class, 'budgetActualControlYearlyAllBranch'])
         ->name('report.budget.actual-control-yearly-allbranch');
 
-    //Sales & Marketing
+    // Sales & Marketing
     Route::get('/report/download-excel-sales-detail', [SalesMarketingController::class, 'downloadExcelSalesDetail'])
         ->name('report.salesmarketing.download-excel-sales-detail');
     Route::post('/report/download-excel-sales-detail', [SalesMarketingController::class, 'exportSalesDetail'])
@@ -136,4 +137,12 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.collection.performance-branch');
     Route::get('/report/collection-performance-branch/options', [CollectionReportController::class, 'collectionPerformanceBranchOptions'])
         ->name('report.collection.performance-branch.options');
+    Route::get('/report/collection-performance-ho', [CollectionReportController::class, 'collectionPerformanceHo'])
+        ->name('report.collection.performance-ho');
+    Route::get('/report/collection-performance-ho/options', [CollectionReportController::class, 'collectionPerformanceHoOptions'])
+        ->name('report.collection.performance-ho.options');
+    Route::get('/report/monitoring-eod-olp', [DbaMonitoringController::class, 'monitoringEodOlp'])
+        ->name('report.dba.monitoring-eod-olp');
+    Route::get('/report/monitoring-olp-eom-eom', [DbaMonitoringController::class, 'monitoringOlpEomEom'])
+        ->name('report.dba.monitoring-olp-eom-eom');
 });

@@ -5,12 +5,12 @@
 <div class="card report-card shadow-sm border-0">
     <div class="card-header bg-white py-3">
         <h6 class="report-title mb-0 ps-3">
-            <i class="fa-solid fa-chart-line me-2"></i>Collection Performance by Branch
+            <i class="fa-solid fa-chart-line me-2"></i>{{ $reportTitle }}
         </h6>
     </div>
 
     <div class="card-body p-3">
-        <form method="GET" action="{{ route('report.collection.performance-branch') }}" class="report-filter">
+        <form method="GET" action="{{ route($reportRoute) }}" class="report-filter">
             <div class="row g-3 align-items-end">
                 <div class="col-lg-2 col-md-6">
                     <label for="collectionPerformanceDate" class="form-label fw-semibold">Date</label>
@@ -71,7 +71,7 @@
                     <button type="submit" class="btn btn-primary">
                         <i class="fa-solid fa-magnifying-glass me-1"></i>Search
                     </button>
-                    <a href="{{ route('report.collection.performance-branch') }}" class="btn btn-light border">
+                    <a href="{{ route($reportRoute) }}" class="btn btn-light border">
                         <i class="fa-solid fa-rotate-left me-1"></i>Reset
                     </a>
                 </div>
@@ -89,7 +89,7 @@
         </div>
 
         @if ($iframeUrl)
-            <iframe src="{{ $iframeUrl }}" class="report-frame" title="Collection Performance by Branch"></iframe>
+            <iframe src="{{ $iframeUrl }}" class="report-frame" title="{{ $reportTitle }}"></iframe>
         @endif
     </div>
 </div>
@@ -98,7 +98,7 @@
     const collectionPerformanceArea = document.getElementById('collectionPerformanceArea');
     const collectionPerformanceBranch = document.getElementById('collectionPerformanceBranch');
     const collectionPerformanceMessage = document.getElementById('collectionPerformanceMessage');
-    const collectionPerformanceOptionsUrl = @json(route('report.collection.performance-branch.options'));
+    const collectionPerformanceOptionsUrl = @json(route($optionsRoute));
 
     collectionPerformanceArea.addEventListener('change', async function () {
         collectionPerformanceBranch.replaceChildren();

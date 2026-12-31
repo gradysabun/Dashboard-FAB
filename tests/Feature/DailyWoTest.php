@@ -58,7 +58,7 @@ class DailyWoTest extends TestCase
             ->assertViewHas('date', '2026-12-29')
             ->assertViewHas(
                 'iframeUrl',
-                'https://reports.example.test/Collection/daily-wo-by-branch.aspx?date=2026-12-29&area=AREA-1&branch=BRANCH-1&view=Unit'
+                'https://reports.example.test/BI_REPORT_DEPLOY/Collection/daily-wo-by-branch.aspx?date=2026-12-29&area=AREA-1&branch=BRANCH-1&view=Unit'
             );
     }
 
