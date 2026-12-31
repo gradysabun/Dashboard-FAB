@@ -83,6 +83,93 @@ class CollectionReportController extends Controller
         return $this->reportOptions($request, $model, 'npf-detail');
     }
 
+    public function collectionPerformanceBranch(Request $request, CollectionReportModel $model): View
+    {
+        $userId = (string) session('USER_ID_BI');
+        $areas = $model->collectionPerformanceAreas($userId);
+        $areaValues = array_map(
+            static fn (object $area): string => (string) $area->AreaName,
+            $areas
+        );
+        $validatedArea = $request->validate([
+            'area' => ['nullable', 'string', Rule::in($areaValues)],
+        ]);
+        $selectedArea = (string) ($validatedArea['area'] ?? $areaValues[0] ?? '');
+        $branches = $selectedArea === ''
+            ? []
+            : $model->collectionPerformanceBranches($userId, $selectedArea);
+        $branchValues = array_map(
+            static fn (object $branch): string => (string) $branch->BranchName,
+            $branches
+        );
+        $statuses = $model->collectionPerformanceStatuses();
+        $statusValues = array_map(
+            static fn (object $status): string => (string) $status->ParameterValue,
+            $statuses
+        );
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'branch' => ['nullable', 'string', Rule::in($branchValues)],
+            'status' => ['nullable', 'string', Rule::in($statusValues)],
+            'statusOD' => ['nullable', Rule::in(['OD1', 'OD2'])],
+        ]);
+        $selectedBranch = (string) ($validated['branch'] ?? $branchValues[0] ?? '');
+        $selectedStatus = (string) ($validated['status'] ?? $statusValues[0] ?? '');
+        $selectedStatusOd = (string) ($validated['statusOD'] ?? 'OD1');
+        $date = $validated['date'] ?? Carbon::now('Asia/Jakarta')->subDay()->format('Y-m-d');
+        $iframeUrl = null;
+
+        if ($selectedArea !== '' && $selectedBranch !== '' && $selectedStatus !== '') {
+            $reportPrefix = rtrim(
+                (string) session('ReportPrefix1', 'https://sufiportal.sfi.co.id/'),
+                '/'
+            );
+            $parameters = [
+                'date' => $date,
+                'status' => $selectedStatus,
+                'area' => $selectedArea,
+                'branch' => $selectedBranch,
+                'OD' => $selectedStatusOd,
+            ];
+            $iframeUrl = $reportPrefix
+                .'/BI_REPORT_DEPLOY/Collection/PerformancePIC/SFIBI_Performance_PIC_FR.aspx?'
+                .http_build_query($parameters);
+        }
+
+        return view('module.Collection.collection-performance-branch', [
+            'areas' => $areas,
+            'branches' => $branches,
+            'date' => $date,
+            'iframeUrl' => $iframeUrl,
+            'maxDate' => Carbon::now('Asia/Jakarta')->format('Y-m-d'),
+            'selectedArea' => $selectedArea,
+            'selectedBranch' => $selectedBranch,
+            'selectedStatus' => $selectedStatus,
+            'selectedStatusOd' => $selectedStatusOd,
+            'statuses' => $statuses,
+        ]);
+    }
+
+    public function collectionPerformanceBranchOptions(Request $request, CollectionReportModel $model): JsonResponse
+    {
+        $userId = (string) session('USER_ID_BI');
+        $areas = $model->collectionPerformanceAreas($userId);
+        $areaValues = array_map(
+            static fn (object $area): string => (string) $area->AreaName,
+            $areas
+        );
+        $validatedArea = $request->validate([
+            'area' => ['required', 'string', Rule::in($areaValues)],
+        ]);
+        $area = $validatedArea['area'];
+        $branches = $model->collectionPerformanceBranches($userId, $area);
+
+        return response()->json([
+            'branches' => $this->branchOptions($branches, 'branch'),
+            'selectedArea' => $area,
+        ]);
+    }
+
     private function showReport(Request $request, CollectionReportModel $model, string $reportType): View
     {
         $configuration = self::REPORTS[$reportType];

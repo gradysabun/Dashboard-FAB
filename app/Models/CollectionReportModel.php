@@ -6,6 +6,27 @@ use Illuminate\Support\Facades\DB;
 
 class CollectionReportModel
 {
+    public function collectionPerformanceAreas(string $userId): array
+    {
+        return DB::select(
+            'SET NOCOUNT ON; EXEC SP_LOV_GET_Area_filter_Coll ?',
+            [$userId]
+        );
+    }
+
+    public function collectionPerformanceBranches(string $userId, string $area): array
+    {
+        return DB::select(
+            'SET NOCOUNT ON; EXEC SP_LOV_GET_Branch_filter_coll ?, ?',
+            [$userId, $area]
+        );
+    }
+
+    public function collectionPerformanceStatuses(): array
+    {
+        return DB::select('SET NOCOUNT ON; EXEC SFIBI_SP_STATUS_COLLECTION');
+    }
+
     public function dailyWorkOrderPortfolios(string $userId, string $groupId): array
     {
         return DB::select(
