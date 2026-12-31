@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectionReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DbaMonitoringController;
+use App\Http\Controllers\HrReportController;
 use App\Http\Controllers\ReportAccountingController;
 use App\Http\Controllers\ReportBudgetController;
 use App\Http\Controllers\ReportCfiController;
@@ -145,4 +146,10 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.dba.monitoring-eod-olp');
     Route::get('/report/monitoring-olp-eom-eom', [DbaMonitoringController::class, 'monitoringOlpEomEom'])
         ->name('report.dba.monitoring-olp-eom-eom');
+    Route::get('/report/report-score-card-area', [HrReportController::class, 'areaScoreCard'])
+        ->name('report.hr.area-score-card');
+    Route::get('/report/report-score-card-branch-detail', [HrReportController::class, 'branchDetailScoreCard'])
+        ->name('report.hr.score-card-branch-detail');
+    Route::get('/report/report-score-card-branch-national', [HrReportController::class, 'branchNationalScoreCard'])
+        ->name('report.hr.score-card-branch-national');
 });
