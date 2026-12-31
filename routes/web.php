@@ -10,6 +10,7 @@ use App\Http\Controllers\ReportBudgetController;
 use App\Http\Controllers\ReportCfiController;
 use App\Http\Controllers\SalesApprovalController;
 use App\Http\Controllers\SalesMarketingController;
+use App\Http\Controllers\UserManualController;
 use Illuminate\Support\Facades\Route;
 
 // Login
@@ -152,4 +153,10 @@ Route::middleware('custom.auth')->group(function () {
         ->name('report.hr.score-card-branch-detail');
     Route::get('/report/report-score-card-branch-national', [HrReportController::class, 'branchNationalScoreCard'])
         ->name('report.hr.score-card-branch-national');
+
+    // User Manual
+    Route::get('/report/guidelines-download', [UserManualController::class, 'guidelinesDownload'])
+        ->name('report.user-manual.guidelines-download');
+    Route::get('/report/guidelines-download/{filename}', [UserManualController::class, 'downloadGuideline'])
+        ->name('report.user-manual.guidelines-download.download');
 });
